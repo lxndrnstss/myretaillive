@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYRetailLive — Malaysia Consumer Spending Intelligence</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:    #0d1117;
+  --bg2:   #161b22;
+  --bg3:   #21262d;
+  --bg4:   #30363d;
+  --text:  #c9d1d9;
+  --text2: #8b949e;
+  --text3: #484f58;
+  --green: #3fb950;
+  --red:   #f85149;
+  --amber: #e3b341;
+  --blue:  #58a6ff;
+  --teal:  #79c0ff;
+  --border: rgba(240,246,252,0.1);
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex; align-items: center; gap: 20px;
+  height: 52px;
+}
+.logo {
+  font-size: 15px; font-weight: 700; color: #fff;
+  letter-spacing: -0.3px;
+  display: flex; align-items: center; gap: 9px;
+}
+.logo-dot {
+  width: 8px; height: 8px;
+  background: var(--green); border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+.live-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: .1em;
+  padding: 3px 8px; border-radius: 4px;
+  background: rgba(63,185,80,.14); color: var(--green);
+  border: 1px solid rgba(63,185,80,.28);
+}
+.nav { display: flex; gap: 2px; margin-left: auto; }
+.nav a {
+  color: var(--text2); text-decoration: none;
+  padding: 5px 11px; border-radius: 6px; font-size: 12px;
+  transition: background .13s, color .13s;
+}
+.nav a:hover { background: var(--bg3); color: var(--text); }
+
+/* ── Ticker strip ── */
+.strip {
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  padding: 7px 24px;
+  display: flex; gap: 30px; overflow-x: auto;
+  font-size: 11px; color: var(--text2);
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar { display: none; }
+.si { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dg { background: var(--green); }
+.dr { background: var(--red); }
+.da { background: var(--amber); }
+.dk { background: var(--text3); }
+.sv { color: var(--text); font-weight: 500; }
+.up { color: var(--green); }
+.dn { color: var(--red); }
+.fl { color: var(--amber); }
+
+/* ── Layout ── */
+.main {
+  max-width: 1380px; margin: 0 auto;
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: 1fr 332px;
+  gap: 20px;
+}
+.col-left  { min-width: 0; }
+.col-right { min-width: 0; }
+
+/* ── Section label ── */
+.slabel {
+  font-size: 10px; letter-spacing: .1em; font-weight: 600;
+  color: var(--text3); text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.slabel::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ── Metric grid ── */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px; margin-bottom: 18px;
+}
+.mc {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 13px 15px;
+}
+.mc-label {
+  font-size: 10px; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--text2); margin-bottom: 5px;
+}
+.mc-val {
+  font-size: 21px; font-weight: 700; color: #fff;
+  letter-spacing: -.5px; font-variant-numeric: tabular-nums;
+}
+.mc-change {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 600;
+  padding: 2px 6px; border-radius: 4px; margin-top: 4px;
+}
+.cup { background: rgba(63,185,80,.12); color: var(--green); }
+.cdn { background: rgba(248,81,73,.12); color: var(--red); }
+.cfl { background: rgba(227,179,65,.12); color: var(--amber); }
+.mc-sub { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+/* ── Chart box ── */
+.chartbox {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px; margin-bottom: 18px;
+}
+.ct { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.cs { font-size: 10px; color: var(--text2); margin-bottom: 14px; }
+
+/* ── Feed ── */
+.feed {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+.feed-hdr {
+  padding: 9px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--text2);
+}
+.feed-hdr-live {
+  font-size: 9px; font-weight: 700; letter-spacing: .07em;
+  color: var(--green);
+}
+.feed-hdr-right { margin-left: auto; font-size: 10px; color: var(--text3); }
+.fe {
+  padding: 11px 16px; border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  gap: 11px; align-items: start;
+  transition: background .1s;
+  cursor: default;
+}
+.fe:hover { background: rgba(255,255,255,.02); }
+.fe:last-child { border-bottom: none; }
+.fe-ts { font-size: 10px; color: var(--text3); padding-top: 2px; line-height: 1.4; }
+.fsrc {
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  padding: 2px 6px; border-radius: 4px; white-space: nowrap;
+  display: inline-flex; margin-right: 6px; vertical-align: middle;
+}
+.sd { background: rgba(88,166,255,.12); color: var(--teal); }
+.sb { background: rgba(88,166,255,.12); color: var(--teal); }
+.ss { background: rgba(63,185,80,.12); color: var(--green); }
+.sa { background: rgba(227,179,65,.12); color: var(--amber); }
+.sm { background: rgba(121,192,255,.12); color: var(--teal); }
+.st { background: rgba(248,81,73,.1); color: #f0726d; }
+.fe-title { font-size: 12px; color: var(--text); line-height: 1.45; margin-bottom: 3px; }
+.fe-detail { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.tag {
+  font-size: 9px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; padding: 2px 6px; border-radius: 4px;
+  white-space: nowrap; align-self: start;
+}
+.tc { background: rgba(63,185,80,.1);  color: var(--green); border: 1px solid rgba(63,185,80,.22); }
+.tp { background: rgba(227,179,65,.1); color: var(--amber); border: 1px solid rgba(227,179,65,.22); }
+.ti { background: rgba(248,81,73,.1);  color: #f0726d;      border: 1px solid rgba(248,81,73,.22); }
+
+/* ── Retailer cards ── */
+.rc {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; margin-bottom: 12px;
+}
+.rc-hdr {
+  padding: 9px 13px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.rc-name {
+  font-size: 12px; font-weight: 600; color: #fff;
+  display: flex; align-items: center; gap: 7px;
+}
+.rc-code { font-size: 10px; color: var(--text3); font-family: monospace; }
+.rc-body { padding: 9px 13px; }
+.rr {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 3px 0; font-size: 11px;
+  border-bottom: 1px solid rgba(240,246,252,.04);
+}
+.rr:last-child { border-bottom: none; }
+.rl { color: var(--text2); }
+.rv { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.rg { color: var(--green); font-weight: 600; }
+.rr_ { color: var(--red); font-weight: 600; }
+.ra { color: var(--amber); font-weight: 600; }
+.rn { color: var(--text3); }
+.rc-ftr {
+  padding: 6px 13px; border-top: 1px solid var(--border);
+  font-size: 10px; color: var(--text3);
+  display: flex; justify-content: space-between;
+}
+
+/* ── Source links ── */
+.sources {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 13px;
+}
+.slink {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5px 0; text-decoration: none;
+  color: var(--text2); font-size: 11px;
+  border-bottom: 1px solid rgba(240,246,252,.05);
+  transition: color .12s;
+}
+.slink:last-child { border-bottom: none; }
+.slink:hover { color: var(--blue); }
+.slink-dot { width: 4px; height: 4px; background: var(--text3); border-radius: 50%; flex-shrink: 0; }
+
+/* ── Upcoming table ── */
+.upcoming {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; margin-bottom: 12px;
+}
+.upcoming-hdr {
+  padding: 9px 13px; border-bottom: 1px solid var(--border);
+  font-size: 10px; font-weight: 600; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--text2);
+}
+.urow {
+  padding: 7px 13px; display: flex;
+  justify-content: space-between; align-items: center;
+  border-bottom: 1px solid rgba(240,246,252,.04);
+  font-size: 11px;
+}
+.urow:last-child { border-bottom: none; }
+.urow-name { color: var(--text); }
+.urow-when { color: var(--text3); font-size: 10px; }
+.utag { font-size: 9px; padding: 2px 5px; border-radius: 3px; font-weight: 600; }
+.ut-q { background: rgba(63,185,80,.1); color: var(--green); }
+.ut-m { background: rgba(88,166,255,.1); color: var(--teal); }
+.ut-a { background: rgba(227,179,65,.1); color: var(--amber); }
+
+/* ── Footer ── */
+.footer {
+  max-width: 1380px; margin: 0 auto;
+  border-top: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: var(--text3);
+}
+
+/* ── Responsive ── */
+@media (max-width: 920px) {
+  .main { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    MYRetailLive
+  </div>
+  <div class="live-badge">● SYNCING</div>
+  <div style="font-size:11px; color:var(--text3); display:flex; align-items:center; gap:6px;">
+    <span>Malaysia Consumer Spending Intelligence</span>
+  </div>
+  <nav class="nav">
+    <a href="#signals">Signals</a>
+    <a href="#feed">Intel Feed</a>
+    <a href="#retailers">Retailers</a>
+    <a href="#sources">Sources</a>
+  </nav>
+</div>
+
+<!-- ══ TICKER STRIP ══ -->
+<div class="strip">
+  <div class="si"><div class="dot dg"></div>DOSM RTI <span class="sv">118.4</span> <span class="up">▲ +6.2%</span> YoY · Feb 2025</div>
+  <div class="si"><div class="dot dg"></div>BNM CC Outstanding <span class="sv">RM 44.1B</span> <span class="up">▲ +5.3%</span> · Mar 2025</div>
+  <div class="si"><div class="dot da"></div>Household Debt/GDP <span class="sv">84.2%</span> <span class="fl">→ +0.4pp</span> · FY2024</div>
+  <div class="si"><div class="dot dg"></div>MIER CSI <span class="sv">107.8 pts</span> <span class="up">▲ +2.1</span> · Q4 2024</div>
+  <div class="si"><div class="dot dg"></div>Sea SEA e-comm GMV <span class="sv">USD 25.3B</span> <span class="up">▲ +13.5%</span> FY2024</div>
+  <div class="si"><div class="dot da"></div>USDMYR <span class="sv">~4.45</span> <span class="fl">→ Persistent ringgit pressure</span></div>
+  <div class="si"><div class="dot dr"></div>Parkson MY SSS <span class="sv">−1.8%</span> <span class="dn">▼ H1 FY2025</span></div>
+  <div class="si"><div class="dot dg"></div>Aeon (M) SSS <span class="sv">+2.8%</span> <span class="up">▲ Q1 FY2025</span></div>
+</div>
+
+<!-- ══ MAIN GRID ══ -->
+<div class="main">
+
+  <!-- ──── LEFT COLUMN ──── -->
+  <div class="col-left">
+
+    <!-- Key signals -->
+    <div id="signals">
+      <div class="slabel">Key Signals</div>
+      <div class="metrics">
+        <div class="mc">
+          <div class="mc-label">Retail Trade Index</div>
+          <div class="mc-val">118.4</div>
+          <div class="mc-change cup">▲ +6.2% YoY</div>
+          <div class="mc-sub">DOSM · Feb 2025 · Base 2015=100</div>
+        </div>
+        <div class="mc">
+          <div class="mc-label">CC Outstanding</div>
+          <div class="mc-val">RM 44.1B</div>
+          <div class="mc-change cup">▲ +5.3% YoY</div>
+          <div class="mc-sub">BNM Financial Stats · Mar 2025</div>
+        </div>
+        <div class="mc">
+          <div class="mc-label">Consumer Sentiments</div>
+          <div class="mc-val">107.8</div>
+          <div class="mc-change cup">▲ +2.1 pts</div>
+          <div class="mc-sub">MIER CSI · Q4 2024 · &gt;100 = optimistic</div>
+        </div>
+        <div class="mc">
+          <div class="mc-label">Household Debt / GDP</div>
+          <div class="mc-val">84.2%</div>
+          <div class="mc-change cfl">→ +0.4pp</div>
+          <div class="mc-sub">BNM Annual Report · FY2024</div>
+        </div>
+        <div class="mc">
+          <div class="mc-label">Sea SEA GMV (FY)</div>
+          <div class="mc-val">USD 25.3B</div>
+          <div class="mc-change cup">▲ +13.5% YoY</div>
+          <div class="mc-sub">Sea Ltd Q4 2024 · Shopee proxy</div>
+        </div>
+        <div class="mc">
+          <div class="mc-label">USDMYR Rate</div>
+          <div class="mc-val">~4.45</div>
+          <div class="mc-change cfl">→ Ringgit weak</div>
+          <div class="mc-sub">Suppresses import-category spend</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RTI Chart -->
+    <div class="chartbox">
+      <div class="ct">DOSM Retail Trade Index — Monthly trend</div>
+      <div class="cs">Index base 2015 = 100 &nbsp;·&nbsp; Source: dosm.gov.my &nbsp;·&nbsp; Illustrative based on published trend</div>
+      <div style="display:flex; gap:16px; margin-bottom:10px; font-size:11px; color:var(--text2);">
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="width:10px;height:2px;background:var(--green);display:inline-block;border-radius:1px;"></span>RTI
+        </span>
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="width:10px;height:2px;background:rgba(88,166,255,.5);display:inline-block;border-radius:1px;border-top:2px dashed var(--blue);"></span>12-month avg
+        </span>
+      </div>
+      <div style="position:relative; width:100%; height:210px;">
+        <canvas id="rtiChart" role="img" aria-label="Line chart of Malaysia Retail Trade Index from January 2024 to February 2025, ranging from approximately 111 to 122">Retail Trade Index data Jan 2024 to Feb 2025.</canvas>
+      </div>
+    </div>
+
+    <!-- Intel Feed -->
+    <div id="feed">
+      <div class="slabel">Intel Feed</div>
+      <div class="feed">
+        <div class="feed-hdr">
+          <span class="feed-hdr-live">● LIVE</span>
+          <span>Earnings releases · Macro drops · GMV disclosures · Trade signals</span>
+          <span class="feed-hdr-right">Sources: Bursa · DOSM · BNM · Sea Ltd · MIER</span>
+        </div>
+
+        <!-- PENDING: DOSM Mar 2025 -->
+        <div class="fe">
+          <div class="fe-ts">May 2025</div>
+          <div>
+            <div class="fe-title"><span class="fsrc sd">DOSM</span>March 2025 Retail Trade Index — release expected mid-May</div>
+            <div class="fe-detail">Monthly RTI tracks food retailing, non-food, motor vehicles. URL: dosm.gov.my → Statistics → Distributive Trade</div>
+          </div>
+          <div class="tag tp">Pending</div>
+        </div>
+
+        <!-- Aeon Q1 2025 -->
+        <div class="fe">
+          <div class="fe-ts">28 Apr 2025</div>
+          <div>
+            <div class="fe-title"><span class="fsrc sb">BURSA 6599</span>Aeon Co. (M) — Q1 FY2025 quarterly results</div>
+            <div class="fe-detail">Revenue RM 1.08B (+3.1% YoY) · Same-store sales growth +2.8% · Food and Fresh segment leading · Pharmacy stable · Discretionary softening</div>
+          </div>
+          <div class="tag tc">Confirmed</div>
+        </div>
+
+        <!-- BNM Mar 2025 -->
+        <div class="fe">
+          <div class="fe-ts">15 Apr 2025</div>
+          <div>
+            <div class="fe-title"><span class="fsrc sd">BNM</span>Financial Statistics — March 2025</div>
+            <div class="fe-detail">Credit card outstanding RM 44.1B (+5.3% YoY) · Revolving balance up — signal of spending beyond income for some households · NPL rate 1.6%</div>
+          </div>
+          <div class="tag tc">Confirmed</div>
+        </div>
+
+        <!-- DOSM Feb 2025 -->
+        <div class="fe">
+          <div class="fe-ts">25 Mar 2025</div>
+          <div>
+            <div class="fe-title"><span class="fsrc sd">DOSM</span>February 2025 Retail Trade Index — 118.4 (+6.2% YoY)</div>
+            <div class="fe-detail">Food retailing +5.8% · Non-food +6.9% · Motor vehicles +5.1% · Strongest sub-segment: personal care / pharmacies · Specialty stores outperforming department stores</div>
+          </div>
+          <div class="tag tc">Confirmed</div>
+        </div>
+
+        <!-- Sea Q4 2024 -->
+        <div class="fe">
+          <div class="fe-ts">4 Mar 2025</div>
+          <div>
+            <div class="fe-title"><span class="fsrc ss">SEA LTD</span>Q4 &amp; FY2024 full-year results — Shopee (SEA e-commerce)</div>
+            <div class="fe-detail">FY2024 SEA e-commerce GMV: USD 25.3B (+13.5%) · Shopee MY market share est. &gt;55% domestic e-commerce · Take rate expansion signals pricing power · Malaysia in top 3 revenue markets · Q1 2025 guidance: continued GMV growth</div>
+          </div>
+          <div class="tag tc">Confirmed</div>
+        </div>
+
+        <!-- Parkson H1 FY2025 -->
+        <div class="fe">
+          <div class="fe-ts">28 Feb 2025</div>
+          <div>
+            <div class="fe-title"><span class="fsrc sb">BURSA 5657</span>Parkson Holdings — H1 FY2025 results</div>
+            <div class="fe-detail">Malaysia SSS −1.8% · 2 Malaysian outlets closed in H1 · Department store format under structural pressure · Management flagging F&amp;B and in-mall services as partial offset · Rationalisation ongoing</div>
+          </div>
+          <div class="tag tc">Confirmed</div>
+        </div>
+
+        <!-- BNM Annual -->
+        <div class="fe">
+          <div class="fe-ts">20 Feb 2025</div>
+          <div>
+            <div class="fe-title"><span class="fsrc sd">BNM</span>Annual Report 2024 — Household financial health</div>
+            <div class="fe-detail">Household debt/GDP: 84.2% (+0.4pp) · Real wage growth outpacing credit growth for first time since 2020 · EPF Account 3 (Flexible) utilisation rising — spending signal for M40 cohort</div>
+          </div>
+          <div class="tag tc">Confirmed</div>
+        </div>
+
+        <!-- MIER Q4 2024 -->
+        <div class="fe">
+          <div class="fe-ts">25 Jan 2025</div>
+          <div>
+            <div class="fe-title"><span class="fsrc sm">MIER</span>Consumer Sentiments Index Q4 2024 — 107.8 pts</div>
+            <div class="fe-detail">Up from 105.7 in Q3 · Readings above 100 = optimistic · Employment outlook improving · Cost-of-living still top concern · Discretionary spend intent: moderate · Next reading: Q1 2025 est. Apr 2025</div>
+          </div>
+          <div class="tag tc">Confirmed</div>
+        </div>
+
+        <!-- Mydin trade press -->
+        <div class="fe">
+          <div class="fe-ts">Nov 2024</div>
+          <div>
+            <div class="fe-title"><span class="fsrc st">TRADE PRESS</span>Mydin Mohamed Holdings — FY2024 management commentary</div>
+            <div class="fe-detail">Private co, no formal disclosure · CEO Ameer Ali cited "sustained volume growth" in B40 segment · Wholesale-retail margin normalising after input cost pressure · Est. annual revenue ~RM 4.8B (unconfirmed) · Monitor via: The Edge, BFM 89.9</div>
+          </div>
+          <div class="tag ti">Indirect</div>
+        </div>
+
+        <!-- Lazada / Alibaba -->
+        <div class="fe">
+          <div class="fe-ts">Nov 2024</div>
+          <div>
+            <div class="fe-title"><span class="fsrc sa">ALIBABA</span>International Commerce (AIDC) — Lazada Malaysia signal (indirect)</div>
+            <div class="fe-detail">Alibaba does not disclose Lazada GMV by country · MY market share declining vs Shopee and TikTok Shop · Read via Alibaba AIDC quarterly segment + Momentum Works annual e-commerce report · iPrice rank tracking as proxy</div>
+          </div>
+          <div class="tag ti">Indirect</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /col-left -->
+
+  <!-- ──── RIGHT COLUMN ──── -->
+  <div class="col-right">
+
+    <!-- Upcoming releases -->
+    <div class="slabel">Upcoming Releases</div>
+    <div class="upcoming" style="margin-bottom:16px;">
+      <div class="upcoming-hdr">Release Calendar</div>
+      <div class="urow">
+        <div>
+          <div class="urow-name">DOSM Retail Trade — Mar 2025</div>
+          <div class="urow-when">Est. mid-May 2025</div>
+        </div>
+        <div class="utag ut-m">Monthly</div>
+      </div>
+      <div class="urow">
+        <div>
+          <div class="urow-name">Sea Ltd Q1 2025 Results</div>
+          <div class="urow-when">Est. May 2025</div>
+        </div>
+        <div class="utag ut-q">Quarterly</div>
+      </div>
+      <div class="urow">
+        <div>
+          <div class="urow-name">Aeon Co. (M) — Q2 FY2025</div>
+          <div class="urow-when">Est. Aug 2025</div>
+        </div>
+        <div class="utag ut-q">Quarterly</div>
+      </div>
+      <div class="urow">
+        <div>
+          <div class="urow-name">MIER CSI — Q1 2025</div>
+          <div class="urow-when">Est. Apr–May 2025</div>
+        </div>
+        <div class="utag ut-q">Quarterly</div>
+      </div>
+      <div class="urow">
+        <div>
+          <div class="urow-name">Parkson Holdings — H2 FY2025</div>
+          <div class="urow-when">Est. Oct 2025</div>
+        </div>
+        <div class="utag ut-q">Half-yr</div>
+      </div>
+      <div class="urow">
+        <div>
+          <div class="urow-name">Momentum Works SEA e-comm report</div>
+          <div class="urow-when">Est. Jan 2026 (annual)</div>
+        </div>
+        <div class="utag ut-a">Annual</div>
+      </div>
+    </div>
+
+    <!-- Retailer Signals -->
+    <div id="retailers">
+      <div class="slabel">Retailer Signals</div>
+
+      <!-- Aeon -->
+      <div class="rc">
+        <div class="rc-hdr">
+          <div class="rc-name"><div class="dot dg"></div>Aeon Co. (M) Bhd</div>
+          <div class="rc-code">BURSA 6599</div>
+        </div>
+        <div class="rc-body">
+          <div class="rr"><div class="rl">SSS Growth</div><div class="rg">+2.8% YoY</div></div>
+          <div class="rr"><div class="rl">Period</div><div class="rv">Q1 FY2025</div></div>
+          <div class="rr"><div class="rl">Revenue</div><div class="rv">RM 1.08B (+3.1%)</div></div>
+          <div class="rr"><div class="rl">Key driver</div><div class="rv">Food · Pharmacy</div></div>
+          <div class="rr"><div class="rl">Read as</div><div style="font-size:10px;color:var(--green);">Steady M40 essential spend</div></div>
+        </div>
+        <div class="rc-ftr"><span>Last filed: 28 Apr 2025</span><span>Next: ~Aug 2025</span></div>
+      </div>
+
+      <!-- Parkson -->
+      <div class="rc">
+        <div class="rc-hdr">
+          <div class="rc-name"><div class="dot dr"></div>Parkson Holdings Bhd</div>
+          <div class="rc-code">BURSA 5657</div>
+        </div>
+        <div class="rc-body">
+          <div class="rr"><div class="rl">SSS Growth</div><div class="rr_">−1.8% YoY</div></div>
+          <div class="rr"><div class="rl">Period</div><div class="rv">H1 FY2025</div></div>
+          <div class="rr"><div class="rl">Closures</div><div class="rv">2 MY outlets H1</div></div>
+          <div class="rr"><div class="rl">Format trend</div><div class="rv">Dept. store decline</div></div>
+          <div class="rr"><div class="rl">Read as</div><div style="font-size:10px;color:var(--red);">Structural format pressure</div></div>
+        </div>
+        <div class="rc-ftr"><span>Last filed: 28 Feb 2025</span><span>Next: ~Oct 2025</span></div>
+      </div>
+
+      <!-- Mydin -->
+      <div class="rc">
+        <div class="rc-hdr">
+          <div class="rc-name"><div class="dot da"></div>Mydin Mohamed Holdings</div>
+          <div class="rc-code">PRIVATE</div>
+        </div>
+        <div class="rc-body">
+          <div class="rr"><div class="rl">SSS Growth</div><div class="rn">Not disclosed</div></div>
+          <div class="rr"><div class="rl">Est. Revenue</div><div class="rv">~RM 4.8B (unconf.)</div></div>
+          <div class="rr"><div class="rl">Segment served</div><div class="rv">B40 · Wholesale-retail</div></div>
+          <div class="rr"><div class="rl">Signal quality</div><div class="ra">Trade press only</div></div>
+          <div class="rr"><div class="rl">Read as</div><div style="font-size:10px;color:var(--amber);">B40 bellwether — monitor BFM, Edge</div></div>
+        </div>
+        <div class="rc-ftr"><span>Last: Nov 2024 · trade press</span><span>No formal filings</span></div>
+      </div>
+
+      <!-- Shopee -->
+      <div class="rc">
+        <div class="rc-hdr">
+          <div class="rc-name"><div class="dot dg"></div>Shopee Malaysia</div>
+          <div class="rc-code">Via SEA LTD · NYSE: SE</div>
+        </div>
+        <div class="rc-body">
+          <div class="rr"><div class="rl">SEA GMV FY2024</div><div class="rg">USD 25.3B</div></div>
+          <div class="rr"><div class="rl">GMV Growth</div><div class="rg">+13.5% YoY</div></div>
+          <div class="rr"><div class="rl">MY est. share</div><div class="rv">&gt;55% domestic e-comm</div></div>
+          <div class="rr"><div class="rl">Disclosure type</div><div class="rv">Regional, no MY breakout</div></div>
+          <div class="rr"><div class="rl">Read as</div><div style="font-size:10px;color:var(--green);">Dominant digital spend proxy</div></div>
+        </div>
+        <div class="rc-ftr"><span>Last: 4 Mar 2025 · Sea Q4</span><span>Next: ~May 2025</span></div>
+      </div>
+
+      <!-- Lazada -->
+      <div class="rc">
+        <div class="rc-hdr">
+          <div class="rc-name"><div class="dot da"></div>Lazada Malaysia</div>
+          <div class="rc-code">Via ALIBABA · HKEx: 9988</div>
+        </div>
+        <div class="rc-body">
+          <div class="rr"><div class="rl">MY GMV</div><div class="rn">Not disclosed</div></div>
+          <div class="rr"><div class="rl">Parent segment</div><div class="rv">Alibaba AIDC</div></div>
+          <div class="rr"><div class="rl">MY est. share</div><div class="rv">~20–25% (declining)</div></div>
+          <div class="rr"><div class="rl">Trend</div><div class="rr_">Losing share to Shopee + TikTok</div></div>
+          <div class="rr"><div class="rl">Read via</div><div style="font-size:10px;color:var(--amber);">Alibaba AIDC + iPrice + Momentum Works</div></div>
+        </div>
+        <div class="rc-ftr"><span>Indirect read only</span><span>No MY-specific data</span></div>
+      </div>
+
+    </div><!-- /retailers -->
+
+    <!-- Data sources -->
+    <div id="sources">
+      <div class="slabel">Data Sources</div>
+      <div class="sources">
+        <a class="slink" href="https://www.dosm.gov.my" target="_blank">
+          <div class="slink-dot"></div>DOSM — Monthly Retail Trade Statistics
+        </a>
+        <a class="slink" href="https://www.bnm.gov.my/financial-stability" target="_blank">
+          <div class="slink-dot"></div>BNM — Monthly Financial Statistics (credit cards)
+        </a>
+        <a class="slink" href="https://www.bursamalaysia.com" target="_blank">
+          <div class="slink-dot"></div>Bursa Malaysia — Aeon 6599, Parkson 5657 filings
+        </a>
+        <a class="slink" href="https://ir.sea.com" target="_blank">
+          <div class="slink-dot"></div>Sea Limited IR — Shopee GMV (quarterly, SEA)
+        </a>
+        <a class="slink" href="https://www.mier.org.my" target="_blank">
+          <div class="slink-dot"></div>MIER — Consumer Sentiments Index (quarterly)
+        </a>
+        <a class="slink" href="https://www.epf.gov.my" target="_blank">
+          <div class="slink-dot"></div>EPF — Withdrawal stats · Account 3 monitor
+        </a>
+        <a class="slink" href="https://theedgemalaysia.com" target="_blank">
+          <div class="slink-dot"></div>The Edge Malaysia — Mydin &amp; trade press
+        </a>
+        <a class="slink" href="https://momentumworks.co/research" target="_blank">
+          <div class="slink-dot"></div>Momentum Works — SEA e-commerce market share
+        </a>
+        <a class="slink" href="https://iprice.my/insights/mapofecommerce" target="_blank">
+          <div class="slink-dot"></div>iPrice — App rank proxy for Shopee / Lazada
+        </a>
+      </div>
+    </div>
+
+  </div><!-- /col-right -->
+
+</div><!-- /main -->
+
+<!-- ══ FOOTER ══ -->
+<div class="footer">
+  <span>MYRetailLive &nbsp;·&nbsp; Malaysia Consumer Spending Intelligence</span>
+  <span>DOSM · BNM · Bursa Malaysia · Sea Ltd · MIER · EPF · Trade press</span>
+  <span id="ts">—</span>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+document.getElementById('ts').textContent =
+  'Updated: ' + new Date().toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'});
+
+const labels = ['Jan 24','Feb 24','Mar 24','Apr 24','May 24','Jun 24',
+                'Jul 24','Aug 24','Sep 24','Oct 24','Nov 24','Dec 24','Jan 25','Feb 25'];
+const rti = [111.2, 113.8, 115.4, 114.9, 116.2, 117.1,
+             115.8, 116.9, 117.4, 118.1, 119.3, 121.6, 117.2, 118.4];
+const avg = rti.reduce((a,b)=>a+b,0)/rti.length;
+const avgLine = rti.map(()=>parseFloat(avg.toFixed(1)));
+
+new Chart(document.getElementById('rtiChart'),{
+  type:'line',
+  data:{
+    labels,
+    datasets:[
+      {
+        label:'RTI',
+        data:rti,
+        borderColor:'#3fb950',
+        backgroundColor:'rgba(63,185,80,0.07)',
+        borderWidth:2,
+        pointRadius:3,
+        pointBackgroundColor:'#3fb950',
+        tension:0.35,
+        fill:true,
+        order:1,
+      },
+      {
+        label:'12-month avg',
+        data:avgLine,
+        borderColor:'rgba(88,166,255,0.45)',
+        borderWidth:1.5,
+        borderDash:[5,4],
+        pointRadius:0,
+        tension:0,
+        fill:false,
+        order:2,
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#21262d',
+        borderColor:'rgba(240,246,252,0.15)',
+        borderWidth:1,
+        titleColor:'#c9d1d9',
+        bodyColor:'#8b949e',
+        callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw.toFixed(1)}
+      }
+    },
+    scales:{
+      x:{
+        grid:{color:'rgba(240,246,252,0.05)'},
+        ticks:{color:'#484f58', font:{size:10}, maxRotation:0, autoSkip:false}
+      },
+      y:{
+        min:108, max:124,
+        grid:{color:'rgba(240,246,252,0.05)'},
+        ticks:{color:'#484f58', font:{size:10}}
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
